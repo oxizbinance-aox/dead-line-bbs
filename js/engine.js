@@ -411,13 +411,13 @@
     newGameBtn.style.cursor = "pointer";
     newGameBtn.style.fontFamily = "monospace";
     newGameBtn.style.marginRight = "1em";
-    newGameBtn.addEventListener("click", startNewGame);
     promptDiv.appendChild(newGameBtn);
 
     // Task 48: show CONTINUE if save exists
     const savedState = loadState();
+    let continueBtn = null;
     if (savedState) {
-      const continueBtn = document.createElement("button");
+      continueBtn = document.createElement("button");
       continueBtn.textContent = "[CONTINUE]";
       continueBtn.className = "choice-line";
       continueBtn.style.padding = "0.5em 1em";
@@ -426,21 +426,47 @@
       continueBtn.style.color = "#33ff33";
       continueBtn.style.cursor = "pointer";
       continueBtn.style.fontFamily = "monospace";
-      continueBtn.addEventListener("click", () => continueGame(savedState));
+      continueBtn.addEventListener("click", () => {
+        teardownTitleGate();
+        continueGame(savedState);
+      });
       promptDiv.appendChild(continueBtn);
     }
 
     titleBlock.appendChild(promptDiv);
     elements.screen.appendChild(titleBlock);
 
-    // Allow any key to start
-    const keyHandler = (e) => {
+    // Title gate: any keypress OR a click anywhere on the screen starts
+    // a new game. The prompt says "[PRESS ANY KEY]", but mouse-only
+    // players click — and a click anywhere except the small button used
+    // to do nothing, which reads as "broken". [CONTINUE] is carved out
+    // of the click gate so a click on it still continues the save.
+    let titleAdvanced = false;
+    function teardownTitleGate() {
       window.removeEventListener("keydown", keyHandler);
+      elements.screen.removeEventListener("click", clickHandler);
+    }
+    function advanceFromTitle() {
+      if (titleAdvanced) return;
+      titleAdvanced = true;
+      teardownTitleGate();
+      startNewGame();
+    }
+    const keyHandler = (e) => {
       if (!savedState) {
-        startNewGame();
+        advanceFromTitle();
+      } else {
+        window.removeEventListener("keydown", keyHandler);
       }
     };
+    const clickHandler = (e) => {
+      if (continueBtn && continueBtn.contains(e.target)) return;
+      advanceFromTitle();
+    };
+    newGameBtn.addEventListener("click", advanceFromTitle);
     window.addEventListener("keydown", keyHandler);
+    elements.screen.addEventListener("click", clickHandler);
+    titleBlock.style.cursor = "pointer";
   }
 
   function startNewGame() {

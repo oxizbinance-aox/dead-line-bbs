@@ -53,3 +53,20 @@ the exact live symptom.
 - `js/audio.js`: `playTone()` also resolves via
   `setTimeout(resolve, duration * 1000 + 150)` alongside `osc.onended`,
   so no tone promise can ever hang again.
+
+## Manual UX fix — 2026-12-03 (no Kiro credits, disclosed)
+
+**Report (from the user, in his real Chrome):** on the title screen,
+clicking did not advance — only a keyboard keypress started the game.
+The "[PRESS ANY KEY]" prompt is a small button; a click anywhere else
+on the screen (where a mouse user naturally clicks) did nothing, which
+reads as "broken" — a judge on a trackpad would hit the same wall.
+
+**Fix (hand-applied):** `js/engine.js` `showTitleScreen()` — the title
+gate now also advances on a click anywhere on `#screen`: one-shot and
+guarded so the button's own click can't double-start the game, and
+clicks on [CONTINUE] are carved out so they still continue the save
+instead of wiping it. The title block shows a pointer cursor so the
+whole screen reads as clickable. Keyboard path unchanged. No other
+"press a key" gates exist in the engine (choices, typing-skip, and the
+ending [RESTART] were already mouse-driven).
