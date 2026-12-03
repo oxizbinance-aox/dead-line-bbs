@@ -1,0 +1,4 @@
+# Never ignore .kiro — it is the Kiroween submission evidence (specs, steering, hooks).
+.DS_Store
+Thumbs.db
+*.log

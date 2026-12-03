@@ -1,0 +1,164 @@
+/* styles.css — terminal look for DEAD LINE BBS */
+
+/* ============================================================
+   Task 23: Base body — green-on-black monospace
+   ============================================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  background: #000;
+  color: #33ff33;
+  font-family: monospace;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ============================================================
+   Task 24: #screen — full viewport minus status bar, scrolling
+   ============================================================ */
+#screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 2.4em;        /* leaves room for status bar */
+  overflow-y: auto;
+  padding: 1em 2em 1em 2em;
+  font-family: monospace;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #33ff33;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ============================================================
+   Task 25: #status-bar — fixed bottom, flex row
+   ============================================================ */
+#status-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2.4em;
+  display: flex;
+  align-items: center;
+  gap: 2em;
+  padding: 0 1em;
+  border-top: 1px solid #33ff33;
+  background: #000;
+  color: #33ff33;
+  font-family: monospace;
+  font-size: 0.9rem;
+  z-index: 10;
+}
+
+/* ============================================================
+   Task 26: #controls — fixed top-right, button styles
+   ============================================================ */
+#controls {
+  position: fixed;
+  top: 0.5em;
+  right: 0.75em;
+  display: flex;
+  flex-direction: row;
+  gap: 0.5em;
+  z-index: 20;
+}
+
+#controls button {
+  background: transparent;
+  border: 1px solid #33ff33;
+  color: #33ff33;
+  font-family: monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  padding: 0.2em 0.6em;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+}
+
+#controls button:hover {
+  background: #33ff33;
+  color: #000;
+}
+
+/* ============================================================
+   Task 27: .choice-line — hover invert, pointer cursor
+   ============================================================ */
+.choice-line {
+  cursor: pointer;
+  display: block;
+  padding: 0.1em 0;
+  user-select: none;
+}
+
+.choice-line:hover {
+  background: #33ff33;
+  color: #000;
+}
+
+/* ============================================================
+   Task 28: .scanlines — CRT overlay via body::after
+   ============================================================ */
+body::after {
+  content: "";
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 100;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(0, 0, 0, 0.45) 3px,
+    rgba(0, 0, 0, 0.45) 4px
+  );
+}
+
+body.scanlines::after {
+  display: block;
+}
+
+/* ============================================================
+   Task 29: .glitch — brief translate + color flicker keyframe
+   ============================================================ */
+@keyframes glitch {
+  0%   { transform: translateX(0);    color: #33ff33; }
+  10%  { transform: translateX(-4px); color: #ff3333; }
+  20%  { transform: translateX(4px);  color: #33ffff; }
+  30%  { transform: translateX(-2px); color: #33ff33; }
+  40%  { transform: translateX(2px);  color: #ff3333; }
+  50%  { transform: translateX(0);    color: #33ff33; }
+  100% { transform: translateX(0);    color: #33ff33; }
+}
+
+.glitch {
+  animation: glitch 0.4s steps(1) forwards;
+}
+
+/* ============================================================
+   Misc terminal chrome
+   ============================================================ */
+pre {
+  font-family: monospace;
+  color: #33ff33;
+  margin: 0;
+  white-space: pre;
+}
+
+.node-block {
+  margin-bottom: 1em;
+}
+
+/* Title screen centering */
+#screen > div[style*="text-align: center"] pre {
+  text-align: left;
+}
