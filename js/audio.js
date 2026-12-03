@@ -57,6 +57,9 @@
       osc.stop(c.currentTime + duration);
 
       osc.onended = resolve;
+      // Hardening: if the context is suspended (autoplay policy), onended
+      // never fires — resolve on a timer too so no tone promise can hang.
+      setTimeout(resolve, duration * 1000 + 150);
     });
   }
 

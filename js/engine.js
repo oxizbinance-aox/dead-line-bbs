@@ -486,11 +486,15 @@
   // ============================================================
   // Task 39: Boot sequence — handshake + title screen
   // ============================================================
-  async function bootSequence() {
-    if (window.GameAudio && !window.GameAudio.isMuted()) {
-      await window.GameAudio.playHandshake();
-    }
+  function bootSequence() {
+    // Title screen FIRST — never gate the UI on audio. In a real browser
+    // the AudioContext starts suspended (autoplay policy) and a tone
+    // promise may not resolve until a user gesture; awaiting the
+    // handshake here left the title screen permanently black.
     showTitleScreen();
+    if (window.GameAudio && !window.GameAudio.isMuted()) {
+      window.GameAudio.playHandshake();
+    }
   }
 
   // ============================================================

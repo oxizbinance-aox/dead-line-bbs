@@ -29,3 +29,27 @@ Total Kiro spend for the whole build: **6.74 credits** (budget was ≤ ~40 with
   escape ending, new-sysop ending (incl. key-gate hidden/shown checks),
   line-dead ending via sanity drain to 0; localStorage Continue verified
   after reload; zero console/page errors.
+
+## Manual fix — 2026-12-03 (no Kiro credits, disclosed)
+
+**Bug:** on the live GitHub Pages site the title screen never appeared —
+HUD/status bar rendered, main screen stayed black forever.
+
+**Root cause:** `js/engine.js` `bootSequence()` did
+`await window.GameAudio.playHandshake()` *before* `showTitleScreen()`.
+In a real browser the `AudioContext` starts `suspended` (autoplay
+policy): its clock is frozen, so the first oscillator's `onended` never
+fires and the awaited promise never resolves. Headless Chromium does
+not gate audio, which is why every local playtest passed. Reproduced
+against the live URL in headless Chromium with a simulated suspended
+AudioContext (state `suspended`, `resume()` never resolves, `onended`
+never fires): `#screen` stayed empty after 8 s, zero console errors —
+the exact live symptom.
+
+**Fix (hand-applied, user approved after a risk flag):**
+- `js/engine.js`: `bootSequence()` now calls `showTitleScreen()` first
+  and fires `playHandshake()` without awaiting it — UI never waits on
+  audio.
+- `js/audio.js`: `playTone()` also resolves via
+  `setTimeout(resolve, duration * 1000 + 150)` alongside `osc.onended`,
+  so no tone promise can ever hang again.
